@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "/workspaces/gamevillage.github.io",
+  "configFile": null,
+  "mode": "development",
+  "pid": 3097,
+  "startTime": "linux:1796899911:440809",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}
