@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10111a">
+    <meta name="description" content="Ontdek en speel leuke games op GameVillage.">
+    <title>GameVillage — jouw plek om te spelen</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="GameVillage startpagina">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GAME<span class="brand-accent">VILLAGE</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Hoofdnavigatie">
+        <a class="nav-link active" href="#games">Games</a>
+      </nav>
+      <button class="button button-outline" id="admin-open" type="button">
+        <span aria-hidden="true">♙</span> Admin
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> WELKOM IN DE ARCADE</div>
+          <h1>Jouw volgende<br>highscore <span>begint hier.</span></h1>
+          <p>Even ontsnappen, iets nieuws ontdekken of je vrienden uitdagen. Open je game op groot scherm in een nieuw tabblad.</p>
+          <a class="button button-primary" href="#games">Bekijk de arcade <span aria-hidden="true">→</span></a>
+          <div class="hero-stats">
+            <div><strong id="game-count">0</strong><span>games om te spelen</span></div>
+            <div><strong>∞</strong><span>plezier gegarandeerd</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div>
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-card art-card-back">✦</div>
+          <div class="art-card art-card-front"><span>🎮</span><b>PRESS<br>START</b></div>
+          <div class="art-spark spark-one">✦</div>
+          <div class="art-spark spark-two">✧</div>
+          <div class="art-chip">LEVEL UP!</div>
+        </div>
+      </section>
+
+      <section class="games-section" id="games">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">KIES JE UITDAGING</div>
+            <h2>De arcade <span class="heading-dot">.</span></h2>
+          </div>
+          <span class="game-total"><span class="live-dot"></span> <span id="game-count-label">0 games</span></span>
+        </div>
+        <div class="game-grid" id="game-grid"></div>
+      </section>
+
+      <section class="community-banner">
+        <div class="banner-icon">✨</div>
+        <div>
+          <h3>Mis je jouw favoriete game?</h3>
+          <p>Beheer de arcade en voeg een eigen game toe via de admin-knop.</p>
+        </div>
+        <button class="button button-light" id="admin-open-banner" type="button">Naar admin <span aria-hidden="true">→</span></button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true">G</span><span>GAME<span class="brand-accent">VILLAGE</span></span></a>
+      <span>Gemaakt voor de fun. Speel lekker verder. <span aria-hidden="true">♥</span></span>
+    </footer>
+
+    <dialog class="dialog" id="admin-dialog" aria-labelledby="admin-title">
+      <div class="dialog-header">
+        <div>
+          <div class="eyebrow">ARCADE BEHEER</div>
+          <h2 id="admin-title">Admin toegang</h2>
+        </div>
+        <button class="icon-button" data-close-dialog type="button" aria-label="Sluiten">×</button>
+      </div>
+      <div id="admin-login">
+        <p class="dialog-copy">Voer de beheercode in om games toe te voegen, wijzigen en verwijderen.</p>
+        <form id="admin-login-form">
+          <label for="admin-code">Beheercode</label>
+          <input id="admin-code" name="code" type="password" autocomplete="current-password" required>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button class="button button-primary button-full" type="submit">Verder <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+      <div id="admin-panel" hidden>
+        <p class="notice"><strong>Let op:</strong> deze statische demo bewaart toegevoegde games alleen in deze browser. De code is zichtbaar in de broncode en beveiligt je site niet. Voor online publiceren voor iedereen is een backend nodig.</p>
+        <form id="add-game-form">
+          <label for="new-game-title">Naam van de game</label>
+          <input id="new-game-title" name="title" maxlength="48" placeholder="Bijv. Mijn platformgame" required>
+          <label for="new-game-description">Korte omschrijving</label>
+          <input id="new-game-description" name="description" maxlength="120" placeholder="Waar gaat je game over?">
+          <label for="new-game-emoji">Game-icoon</label>
+          <select id="new-game-emoji" name="emoji">
+            <option value="🎮">🎮 Controller</option>
+            <option value="👾">👾 Alien</option>
+            <option value="🚀">🚀 Raket</option>
+            <option value="⚽">⚽ Voetbal</option>
+            <option value="🏎️">🏎️ Raceauto</option>
+            <option value="🧩">🧩 Puzzel</option>
+            <option value="🧙">🧙 Tovenaar</option>
+            <option value="🐉">🐉 Draak</option>
+            <option value="⭐">⭐ Ster</option>
+            <option value="💎">💎 Edelsteen</option>
+          </select>
+          <label for="new-game-url">Game-URL <span class="label-optional">(optioneel)</span></label>
+          <input id="new-game-url" name="url" type="url" placeholder="https://voorbeeld.nl/game">
+          <div class="or-divider"><span>of upload een HTML-game</span></div>
+          <label class="upload-control" for="new-game-file">
+            <span class="upload-icon">↑</span>
+            <span><strong>Kies een HTML-bestand</strong><small id="upload-filename">Maximaal 500 KB</small></span>
+            <input id="new-game-file" name="file" type="file" accept=".html,.htm,text/html">
+          </label>
+          <p class="form-error" id="add-error" role="alert"></p>
+          <button class="button button-primary button-full" id="add-game-submit" type="submit">Game toevoegen ＋</button>
+          <button class="text-button" id="cancel-game-edit" type="button" hidden>Wijzigen annuleren</button>
+        </form>
+        <div class="admin-list-wrap">
+          <h3>Toegevoegde games</h3>
+          <ul id="admin-game-list" class="admin-game-list"></ul>
+        </div>
+        <button class="text-button" id="admin-logout" type="button">Uitloggen</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

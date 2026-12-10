@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10111a">
+    <meta name="description" content="Ontdek en speel leuke games op GameVillage.">
+    <title>GameVillage — jouw plek om te spelen</title>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #10111a;
+      --panel: #181a26;
+      --panel-light: #202231;
+      --text: #f7f6fb;
+      --muted: #a0a1b3;
+      --purple: #a86cff;
+      --pink: #f17cbb;
+      --cyan: #66e4d1;
+      --line: rgba(255,255,255,.09);
+      font-family: "DM Sans", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; }
+
+    .topbar {
+      height: 78px; padding: 0 max(6.7vw, 24px); display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.045);
+    }
+    .brand { display: inline-flex; gap: 10px; align-items: center; font: 700 15px "Space Grotesk",sans-serif; letter-spacing: .08em; }
+    .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; color: #14121c; background: linear-gradient(140deg,#f495c6,#ad78ff); border-radius: 10px; font-size: 19px; font-weight: 700; }
+    .brand-accent { color: #c291ff; }
+    .main-nav { display: flex; gap: 36px; margin-left: 80px; }
+    .nav-link { color: var(--muted); font-size: 13px; transition: color .2s; }
+    .nav-link:hover,.nav-link.active { color: white; }
+    .nav-link.active { position: relative; }
+    .nav-link.active::after { position: absolute; content: ""; height: 2px; left: 0; right: 0; bottom: -30px; background: var(--purple); }
+    .button { border: 0; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 19px; cursor: pointer; font-size: 13px; font-weight: 700; transition: transform .18s, filter .18s; }
+    .button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .button:focus-visible,.icon-button:focus-visible,.text-button:focus-visible,a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .button-outline { border: 1px solid rgba(255,255,255,.15); background: transparent; padding: 10px 15px; }
+    .button-outline span { color: #d296ff; }
+    .button-primary { background: linear-gradient(105deg,#a65df1,#d879d0); color: #fff; box-shadow: 0 7px 22px rgba(175,93,241,.19); }
+    .button-light { background: #f7f3ff; color: #3a2452; white-space: nowrap; }
+    .button-full { width: 100%; margin-top: 16px; }
+
+    .hero { position: relative; min-height: 500px; padding: 86px max(11.5vw,32px) 65px; display: flex; align-items: center; overflow: hidden; }
+    .hero::before { content:""; position:absolute; inset:0; pointer-events:none; background: radial-gradient(ellipse at 71% 52%,rgba(127,75,183,.13),transparent 36%),linear-gradient(90deg,rgba(16,17,26,0) 48%,rgba(16,17,26,.1)); }
+    .hero-copy { position: relative; z-index: 1; width: 55%; max-width: 610px; }
+    .eyebrow { color: #c38df5; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+    .live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; vertical-align: 1px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px rgba(102,228,209,.8); }
+    h1,h2,h3,p { margin-top: 0; }
+    .hero h1 { margin: 20px 0 17px; font: 700 clamp(38px,5vw,62px)/1.08 "Space Grotesk",sans-serif; letter-spacing: -.055em; }
+    .hero h1 span { color: #bd81f7; }
+    .hero-copy>p { max-width: 430px; margin-bottom: 25px; color: #b7b6c4; font-size: 14px; line-height: 1.8; }
+    .hero-stats { display: flex; gap: 40px; margin-top: 35px; }
+    .hero-stats div { display: grid; gap: 3px; }
+    .hero-stats strong { font: 700 19px "Space Grotesk",sans-serif; }
+    .hero-stats span { color: var(--muted); font-size: 10px; }
+    .hero-art { position: absolute; width: 360px; height: 340px; right: 14%; top: 50%; transform: translateY(-48%); }
+    .art-glow { position:absolute; width:280px; height:250px; top:45px; left:45px; background: radial-gradient(ellipse,rgba(164,86,232,.28),transparent 69%); filter: blur(7px); }
+    .art-orbit { position:absolute; border: 1px solid rgba(210,172,255,.15); border-radius:50%; transform:rotate(-25deg); }
+    .orbit-one { width:330px;height:135px;top:106px;left:8px; }
+    .orbit-two { width:270px;height:220px;top:62px;left:37px;transform:rotate(38deg); }
+    .art-card { position:absolute; display:grid; place-items:center; box-shadow:0 22px 65px rgba(0,0,0,.4); }
+    .art-card-back { width:130px;height:178px;left:74px;top:72px;border:1px solid rgba(255,255,255,.19);border-radius:20px;background:linear-gradient(140deg,#34334e,#251a3d);color:#bf8aff;font-size:53px;transform:rotate(-16deg); }
+    .art-card-front { width:142px;height:195px;right:61px;top:70px;border:1px solid rgba(255,255,255,.34);border-radius:23px;background:linear-gradient(145deg,#8a45ce,#402562 58%,#211b37);transform:rotate(12deg); }
+    .art-card-front span { font-size:61px; filter:drop-shadow(0 5px 13px rgba(0,0,0,.3)); }
+    .art-card-front b { font:700 13px/1.35 "Space Grotesk",sans-serif;letter-spacing:.18em;text-align:center; }
+    .art-spark { position:absolute;color:#f5a1d1;font-size:24px; }
+    .spark-one { top:49px;right:69px; }.spark-two { bottom:55px;left:35px;color:#8ee9dc;font-size:32px; }
+    .art-chip { position:absolute;right:1px;bottom:51px;padding:8px 12px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:#1a1827;color:#e8c2ff;font-size:9px;font-weight:800;letter-spacing:.16em;transform:rotate(-5deg); }
+
+    .games-section { padding: 75px max(11.5vw,32px); }
+    .games-section { background:#14151f; }
+    .section-heading { display:flex;align-items:end;justify-content:space-between;margin-bottom:28px; }
+    .section-heading h2 { margin:7px 0 0;font:700 32px "Space Grotesk",sans-serif;letter-spacing:-.04em; }
+    .heading-dot { color:var(--pink); }
+    .game-total { color:var(--muted);font-size:11px;padding-bottom:7px; }
+    .game-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px; }
+    .empty-state { grid-column:1/-1;padding:32px;text-align:center;border:1px dashed rgba(255,255,255,.15);border-radius:15px;background:rgba(255,255,255,.025); }
+    .empty-state h3 { margin:0 0 7px;font:600 16px "Space Grotesk",sans-serif; }
+    .empty-state p { margin:0 0 16px;color:var(--muted);font-size:11px; }
+    .game-card { overflow:hidden; background:var(--panel);border:1px solid var(--line);border-radius:15px;transition:transform .2s,border-color .2s; }
+    .game-card:hover { transform:translateY(-5px);border-color:rgba(196,133,255,.48); }
+    .game-card-art { position:relative;height:155px;display:grid;place-items:center;overflow:hidden; }
+    .game-card-art::before,.game-card-art::after { content:"";position:absolute;border:1px solid rgba(255,255,255,.13);border-radius:50%;width:210px;height:210px; }
+    .game-card-art::after { width:150px;height:150px; }
+    .game-emoji { z-index:1;font-size:55px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25)); }
+    .art-custom { background:linear-gradient(135deg,#482d60,#cb5d86); }
+    .game-card-body { padding:17px 18px 18px; }
+    .game-card-top { display:flex;justify-content:space-between;align-items:center;gap:8px; }
+    .game-card h3 { margin:0;font:600 16px "Space Grotesk",sans-serif; }
+    .game-tag { padding:5px 8px;border-radius:20px;background:rgba(255,255,255,.08);color:#c6c2d2;font-size:9px;white-space:nowrap; }
+    .game-card p { min-height:35px;margin:9px 0 15px;color:var(--muted);font-size:11px;line-height:1.55; }
+    .game-play { display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.11);border-radius:8px;background:transparent;color:white;font-size:11px;font-weight:700;cursor:pointer; }
+    .game-play:hover { background:rgba(255,255,255,.06); }
+    .game-play span:last-child { color:#d295ff;font-size:17px; }
+
+    .community-banner { margin:0 max(11.5vw,32px) 72px;padding:25px 29px;display:flex;align-items:center;gap:17px;border:1px solid rgba(191,133,255,.19);border-radius:15px;background:linear-gradient(105deg,rgba(119,71,157,.22),rgba(40,34,63,.8)); }
+    .banner-icon { width:43px;height:43px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.1);font-size:22px; }
+    .community-banner div:nth-child(2) { flex:1; }
+    .community-banner h3 { margin:0 0 4px;font:600 14px "Space Grotesk",sans-serif; }
+    .community-banner p { margin:0;color:var(--muted);font-size:11px; }
+    .community-banner .button { padding:11px 15px;font-size:11px; }
+    .footer { min-height:75px;padding:18px max(6.7vw,24px);border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;color:#8d8e9f;font-size:10px; }
+    .footer-brand { color:#e7e5ed;font-size:12px; }.footer-brand .brand-mark { width:25px;height:25px;border-radius:8px;font-size:15px; }.footer>span span { color:#d976b9; }
+
+    .dialog { width:min(480px,calc(100% - 28px));max-height:calc(100% - 36px);padding:26px;border:1px solid rgba(255,255,255,.14);border-radius:17px;background:#1a1b28;color:var(--text);box-shadow:0 25px 100px rgba(0,0,0,.65);overflow:auto; }
+    .dialog::backdrop { background:rgba(8,8,14,.75);backdrop-filter:blur(4px); }
+    .dialog-header { display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px; }
+    .dialog-header h2 { margin:6px 0 0;font:600 23px "Space Grotesk",sans-serif; }
+    .icon-button { width:31px;height:31px;border:1px solid var(--line);border-radius:9px;background:transparent;color:#b8b8c5;font-size:21px;cursor:pointer; }
+    .dialog-copy { margin-bottom:19px;color:var(--muted);font-size:12px; }
+    .dialog form label { display:block;margin:12px 0 7px;color:#d3d1dd;font-size:11px;font-weight:600; }
+    .dialog input:not([type=file]) { width:100%;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;outline:none;background:#11121b;color:white;font-size:12px; }
+    .dialog select { width:100%;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;outline:none;background:#11121b;color:white;font-size:12px; }
+    .dialog input:focus,.dialog select:focus { border-color:#ae79ed;box-shadow:0 0 0 3px rgba(174,121,237,.12); }
+    .dialog input::placeholder { color:#777888; }
+    .label-optional { color:#818292;font-weight:400; }
+    .form-error { min-height:15px;margin:6px 0 0;color:#ff9daf;font-size:11px; }
+    .notice { padding:12px;border:1px solid rgba(255,190,103,.23);border-radius:9px;background:rgba(242,161,67,.08);color:#d8c6a9;font-size:10px;line-height:1.65; }
+    .notice strong { color:#ffd18e; }
+    .or-divider { display:flex;align-items:center;gap:10px;margin:17px 0 10px;color:#88899a;font-size:10px; }
+    .or-divider::before,.or-divider::after { content:"";height:1px;flex:1;background:var(--line); }
+    .upload-control { display:flex!important;align-items:center;gap:11px;padding:12px;border:1px dashed rgba(255,255,255,.17);border-radius:9px;cursor:pointer; }
+    .upload-icon { width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:rgba(175,114,234,.16);color:#d1a2ff;font-size:18px; }
+    .upload-control strong,.upload-control small { display:block; }.upload-control strong { color:#e4e1ed;font-size:10px; }.upload-control small { margin-top:3px;color:#9394a4;font-size:9px; }
+    .upload-control input { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%); }
+    .admin-list-wrap { margin-top:23px;padding-top:18px;border-top:1px solid var(--line); }
+    .admin-list-wrap h3 { margin:0 0 8px;font:600 13px "Space Grotesk",sans-serif; }
+    .admin-game-list { display:grid;gap:6px;margin:0;padding:0;list-style:none; }
+    .admin-game-list li { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:7px;background:rgba(255,255,255,.045);font-size:11px; }
+    .admin-game-list li span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .admin-game-actions { display:flex;align-items:center;gap:8px; }
+    .edit-game,.delete-game { border:0;background:transparent;font-size:10px;cursor:pointer; }
+    .edit-game { color:#c69aff; }
+    .delete-game { color:#f39ba8; }
+    .text-button { display:block;margin:16px auto 0;border:0;background:transparent;color:#aa8acb;font-size:11px;cursor:pointer; }
+    .toast { position:fixed;z-index:5;right:22px;bottom:20px;padding:12px 16px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:#252636;color:white;font-size:12px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s; }
+    .toast.show { opacity:1;transform:translateY(0); }
+
+    @media(max-width:850px) {
+      .hero { padding-left:8vw;padding-right:8vw; }
+      .hero-art { right:5%;transform:translateY(-48%) scale(.82);transform-origin:center right; }
+      .games-section { padding-left:8vw;padding-right:8vw; }
+      .community-banner { margin-left:8vw;margin-right:8vw; }
+    }
+    @media(max-width:650px) {
+      .topbar { height:66px;padding:0 20px; }.main-nav { gap:16px;margin-left:0; }.nav-link { font-size:11px; }.nav-link.active::after { bottom:-26px; }.button-outline { padding:8px 10px;font-size:11px; }.brand { gap:7px;font-size:12px; }.brand-mark { width:27px;height:27px; }
+      .hero { min-height:655px;padding:58px 25px 250px;align-items:flex-start; }.hero-copy { width:100%; }.hero h1 { font-size:45px; }.hero-copy>p { font-size:12px; }.hero-stats { margin-top:25px; }.hero-art { width:300px;height:270px;top:auto;bottom:-13px;right:50%;transform:translateX(50%) scale(.77);transform-origin:bottom center; }
+      .games-section { padding:55px 22px; }.section-heading h2 { font-size:28px; }.game-grid { grid-template-columns:1fr;gap:12px; }.game-card { display:grid;grid-template-columns:115px 1fr; }.game-card-art { height:100%;min-height:145px; }.game-emoji { font-size:42px; }.game-card-body { padding:14px; }.game-card h3 { font-size:14px; }.game-card p { min-height:0;margin:7px 0 10px; }.game-tag { font-size:8px; }.game-play { padding:8px 10px; }
+      .community-banner { margin:0 22px 50px;padding:18px;gap:11px;flex-wrap:wrap; }.community-banner div:nth-child(2) { min-width:calc(100% - 60px); }.community-banner .button { margin-left:54px; }.footer { padding:17px 20px;gap:15px; }.footer>span { max-width:165px;text-align:right;line-height:1.6; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important;transition:none!important; } }
+    </style>
+    <script defer>
+    const ADMIN_CODE = "SPLLE2026";
+    const STORAGE_KEY = "gamevillage-custom-games-v2";
+    const MAX_HTML_SIZE = 500 * 1024;
+
+    const gameGrid = document.querySelector("#game-grid");
+    const adminDialog = document.querySelector("#admin-dialog");
+    const toast = document.querySelector("#toast");
+    let customGames = loadGames();
+    let toastTimeout;
+    let editingGameId = null;
+
+    function loadGames() {
+      try {
+        if (localStorage.getItem("gamevillage-games-cleared-v1") !== "true") {
+          localStorage.removeItem("gamevillage-custom-games-v1");
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem("gamevillage-reaction-best");
+          localStorage.setItem("gamevillage-games-cleared-v1", "true");
+        }
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved.filter(isValidGame) : [];
+      } catch (error) {
+        console.error("Toegevoegde games konden niet worden geladen:", error);
+        return [];
+      }
+    }
+
+    function isValidGame(game) {
+      return game && typeof game.id === "string" && typeof game.title === "string"
+        && typeof game.description === "string"
+        && (typeof game.html === "string" || typeof game.url === "string");
+    }
+
+    function saveGames() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customGames));
+      } catch (error) {
+        console.error("Toegevoegde games konden niet worden opgeslagen:", error);
+        showToast("Opslaan mislukt. Mogelijk is de browseropslag vol.");
+        return false;
+      }
+      return true;
+    }
+
+    function addText(parent, tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    }
+
+    function renderGames() {
+      gameGrid.replaceChildren();
+      const games = customGames;
+      document.querySelector("#game-count").textContent = games.length;
+      document.querySelector("#game-count-label").textContent = `${games.length} ${games.length === 1 ? "game" : "games"}`;
+
+      if (!games.length) {
+        const emptyState = document.createElement("div");
+        emptyState.className = "empty-state";
+        addText(emptyState, "h3", "", "De arcade is nog leeg");
+        addText(emptyState, "p", "", "Voeg via Admin een game toe en open die daarna op groot scherm.");
+        const addButton = addText(emptyState, "button", "button button-primary", "Game toevoegen →");
+        addButton.type = "button";
+        addButton.addEventListener("click", openAdmin);
+        gameGrid.append(emptyState);
+      }
+
+      games.forEach((game) => {
+        const card = document.createElement("article");
+        card.className = "game-card";
+        const art = document.createElement("div");
+        art.className = `game-card-art ${game.art || "art-custom"}`;
+        art.setAttribute("aria-hidden", "true");
+        addText(art, "span", "game-emoji", game.emoji || "🎮");
+        card.append(art);
+        const body = document.createElement("div");
+        body.className = "game-card-body";
+        const top = document.createElement("div");
+        top.className = "game-card-top";
+        addText(top, "h3", "", game.title);
+        addText(top, "span", "game-tag", game.category || "Community");
+        body.append(top);
+        addText(body, "p", "", game.description);
+        const play = addText(body, "button", "game-play", "Open groot");
+        play.type = "button";
+        const arrow = document.createElement("span");
+        arrow.textContent = "↗";
+        play.append(arrow);
+        play.addEventListener("click", () => openGameInNewTab(game));
+        card.append(body);
+        gameGrid.append(card);
+      });
+      renderAdminGames();
+    }
+
+    function openGameInNewTab(game) {
+      if (game.url) {
+        let url;
+        try {
+          url = new URL(game.url);
+        } catch {
+          showToast("Deze game heeft geen geldige URL.");
+          return;
+        }
+        if (!["http:", "https:"].includes(url.protocol)) {
+          showToast("Alleen http- en https-game-URL's zijn toegestaan.");
+          return;
+        }
+        openLink(url.href);
+        return;
+      }
+
+      const documentHtml = `<!doctype html>
+    <html lang="nl">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>${escapeHtml(game.title)}</title>
+      <style>
+        html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#10111a}
+        iframe{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0}
+        button{position:fixed;z-index:1;top:14px;right:14px;padding:10px 14px;border:1px solid #ffffff44;border-radius:9px;background:#171421d9;color:#fff;font:600 13px sans-serif;cursor:pointer;opacity:.65}
+        button:hover,button:focus-visible{opacity:1}
+      </style>
+    </head>
+    <body>
+      <iframe title="${escapeHtml(game.title)}" sandbox="allow-scripts allow-forms allow-pointer-lock" allow="fullscreen; gamepad; pointer-lock" allowfullscreen srcdoc="${escapeHtml(game.html)}"></iframe>
+      <button type="button" id="fullscreen">⛶ Volledig scherm</button>
+      <script>document.querySelector("#fullscreen").addEventListener("click",()=>document.documentElement.requestFullscreen());<\/script>
+    </body>
+    </html>`;
+      const gameUrl = URL.createObjectURL(new Blob([documentHtml], { type: "text/html" }));
+      openLink(gameUrl);
+      window.setTimeout(() => URL.revokeObjectURL(gameUrl), 60_000);
+    }
+
+    function openLink(url) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.append(link);
+      link.click();
+      link.remove();
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function renderAdminGames() {
+      const list = document.querySelector("#admin-game-list");
+      list.replaceChildren();
+      if (!customGames.length) {
+        addText(list, "li", "", "Nog geen games toegevoegd.");
+        return;
+      }
+      customGames.forEach((game) => {
+        const item = document.createElement("li");
+        addText(item, "span", "", game.title);
+        const actions = document.createElement("div");
+        actions.className = "admin-game-actions";
+        const edit = addText(actions, "button", "edit-game", "Wijzig");
+        edit.type = "button";
+        edit.addEventListener("click", () => editGame(game));
+        const remove = addText(item, "button", "delete-game", "Verwijder");
+        remove.type = "button";
+        remove.addEventListener("click", () => {
+          customGames = customGames.filter((itemGame) => itemGame.id !== game.id);
+          if (saveGames()) {
+            if (editingGameId === game.id) resetGameForm();
+            renderGames();
+            showToast("Game verwijderd.");
+          }
+        });
+        actions.append(remove);
+        item.append(actions);
+        list.append(item);
+      });
+    }
+
+    function editGame(game) {
+      editingGameId = game.id;
+      document.querySelector("#new-game-title").value = game.title;
+      document.querySelector("#new-game-description").value = game.description;
+      document.querySelector("#new-game-emoji").value = game.emoji || "🎮";
+      document.querySelector("#new-game-url").value = game.url || "";
+      document.querySelector("#new-game-file").value = "";
+      document.querySelector("#upload-filename").textContent = game.html
+        ? "Huidige HTML-game behouden of vervangen"
+        : "Maximaal 500 KB";
+      document.querySelector("#add-game-submit").textContent = "Wijzigingen opslaan";
+      document.querySelector("#cancel-game-edit").hidden = false;
+      document.querySelector("#add-error").textContent = "";
+      document.querySelector("#new-game-title").focus();
+    }
+
+    function resetGameForm() {
+      editingGameId = null;
+      document.querySelector("#add-game-form").reset();
+      document.querySelector("#add-error").textContent = "";
+      document.querySelector("#upload-filename").textContent = "Maximaal 500 KB";
+      document.querySelector("#add-game-submit").textContent = "Game toevoegen ＋";
+      document.querySelector("#cancel-game-edit").hidden = true;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimeout);
+      toastTimeout = window.setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function clearErrors() {
+      document.querySelector("#login-error").textContent = "";
+      document.querySelector("#add-error").textContent = "";
+    }
+
+    function openAdmin() {
+      clearErrors();
+      adminDialog.showModal();
+      document.querySelector("#admin-code").focus();
+    }
+
+    document.querySelector("#admin-open").addEventListener("click", openAdmin);
+    document.querySelector("#admin-open-banner").addEventListener("click", openAdmin);
+    document.querySelector("[data-close-dialog]").addEventListener("click", () => adminDialog.close());
+    adminDialog.addEventListener("click", (event) => {
+      if (event.target === adminDialog) adminDialog.close();
+    });
+
+    document.querySelector("#admin-login-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const enteredCode = new FormData(event.currentTarget).get("code");
+      if (enteredCode !== ADMIN_CODE) {
+        document.querySelector("#login-error").textContent = "Die code klopt niet. Probeer het opnieuw.";
+        return;
+      }
+      document.querySelector("#admin-login").hidden = true;
+      document.querySelector("#admin-panel").hidden = false;
+      renderAdminGames();
+      document.querySelector("#new-game-title").focus();
+    });
+
+    document.querySelector("#admin-logout").addEventListener("click", () => {
+      document.querySelector("#admin-panel").hidden = true;
+      document.querySelector("#admin-login").hidden = false;
+      document.querySelector("#admin-login-form").reset();
+      clearErrors();
+    });
+
+    document.querySelector("#new-game-file").addEventListener("change", (event) => {
+      document.querySelector("#upload-filename").textContent = event.currentTarget.files[0]?.name || "Maximaal 500 KB";
+    });
+
+    document.querySelector("#cancel-game-edit").addEventListener("click", resetGameForm);
+
+    document.querySelector("#add-game-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const title = String(data.get("title") || "").trim();
+      const description = String(data.get("description") || "").trim() || "Een community-game, toegevoegd aan GameVillage.";
+      const emoji = String(data.get("emoji") || "🎮");
+      const rawUrl = String(data.get("url") || "").trim();
+      const file = document.querySelector("#new-game-file").files[0];
+      const editingGame = customGames.find((game) => game.id === editingGameId);
+      const error = document.querySelector("#add-error");
+      error.textContent = "";
+
+      if (!title) {
+        error.textContent = "Vul een naam in voor je game.";
+        return;
+      }
+      if (rawUrl && file) {
+        error.textContent = "Kies een game-URL of upload een HTML-bestand, niet allebei.";
+        return;
+      }
+      if (!rawUrl && !file && !editingGame?.html) {
+        error.textContent = "Vul een game-URL in of upload een HTML-bestand.";
+        return;
+      }
+
+      let gameData;
+      if (file) {
+        if (!/\.html?$/i.test(file.name) || file.size > MAX_HTML_SIZE) {
+          error.textContent = "Kies een HTML-bestand van maximaal 500 KB.";
+          return;
+        }
+        gameData = { html: await file.text() };
+      } else {
+        if (rawUrl) {
+          let url;
+          try {
+            url = new URL(rawUrl);
+          } catch {
+            error.textContent = "Vul een geldige game-URL in.";
+            return;
+          }
+          if (!["http:", "https:"].includes(url.protocol)) {
+            error.textContent = "Alleen http- en https-links zijn toegestaan.";
+            return;
+          }
+          gameData = { url: url.href };
+        } else {
+          gameData = { html: editingGame.html };
+        }
+      }
+
+      const game = {
+        ...(editingGame || { id: crypto.randomUUID(), category: "Community", art: "art-custom" }),
+        title,
+        description,
+        emoji,
+        ...gameData
+      };
+      const previousGames = customGames;
+      customGames = editingGame
+        ? customGames.map((item) => item.id === editingGame.id ? game : item)
+        : [game, ...customGames];
+      if (saveGames()) {
+        renderGames();
+        resetGameForm();
+        showToast(editingGame ? "Game gewijzigd." : "Game toegevoegd aan deze browser!");
+      } else {
+        customGames = previousGames;
+      }
+    });
+
+    renderGames();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="GameVillage startpagina">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GAME<span class="brand-accent">VILLAGE</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Hoofdnavigatie">
+        <a class="nav-link active" href="#games">Games</a>
+      </nav>
+      <button class="button button-outline" id="admin-open" type="button">
+        <span aria-hidden="true">♙</span> Admin
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> WELKOM IN DE ARCADE</div>
+          <h1>Jouw volgende<br>highscore <span>begint hier.</span></h1>
+          <p>Even ontsnappen, iets nieuws ontdekken of je vrienden uitdagen. Open je game op groot scherm in een nieuw tabblad.</p>
+          <a class="button button-primary" href="#games">Bekijk de arcade <span aria-hidden="true">→</span></a>
+          <div class="hero-stats">
+            <div><strong id="game-count">0</strong><span>games om te spelen</span></div>
+            <div><strong>∞</strong><span>plezier gegarandeerd</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div>
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-card art-card-back">✦</div>
+          <div class="art-card art-card-front"><span>🎮</span><b>PRESS<br>START</b></div>
+          <div class="art-spark spark-one">✦</div>
+          <div class="art-spark spark-two">✧</div>
+          <div class="art-chip">LEVEL UP!</div>
+        </div>
+      </section>
+
+      <section class="games-section" id="games">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">KIES JE UITDAGING</div>
+            <h2>De arcade <span class="heading-dot">.</span></h2>
+          </div>
+          <span class="game-total"><span class="live-dot"></span> <span id="game-count-label">0 games</span></span>
+        </div>
+        <div class="game-grid" id="game-grid"></div>
+      </section>
+
+      <section class="community-banner">
+        <div class="banner-icon">✨</div>
+        <div>
+          <h3>Mis je jouw favoriete game?</h3>
+          <p>Beheer de arcade en voeg een eigen game toe via de admin-knop.</p>
+        </div>
+        <button class="button button-light" id="admin-open-banner" type="button">Naar admin <span aria-hidden="true">→</span></button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true">G</span><span>GAME<span class="brand-accent">VILLAGE</span></span></a>
+      <span>Gemaakt voor de fun. Speel lekker verder. <span aria-hidden="true">♥</span></span>
+    </footer>
+
+    <dialog class="dialog" id="admin-dialog" aria-labelledby="admin-title">
+      <div class="dialog-header">
+        <div>
+          <div class="eyebrow">ARCADE BEHEER</div>
+          <h2 id="admin-title">Admin toegang</h2>
+        </div>
+        <button class="icon-button" data-close-dialog type="button" aria-label="Sluiten">×</button>
+      </div>
+      <div id="admin-login">
+        <p class="dialog-copy">Voer de beheercode in om games toe te voegen, wijzigen en verwijderen.</p>
+        <form id="admin-login-form">
+          <label for="admin-code">Beheercode</label>
+          <input id="admin-code" name="code" type="password" autocomplete="current-password" required>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button class="button button-primary button-full" type="submit">Verder <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+      <div id="admin-panel" hidden>
+        <p class="notice"><strong>Let op:</strong> deze statische demo bewaart toegevoegde games alleen in deze browser. De code is zichtbaar in de broncode en beveiligt je site niet. Voor online publiceren voor iedereen is een backend nodig.</p>
+        <form id="add-game-form">
+          <label for="new-game-title">Naam van de game</label>
+          <input id="new-game-title" name="title" maxlength="48" placeholder="Bijv. Mijn platformgame" required>
+          <label for="new-game-description">Korte omschrijving</label>
+          <input id="new-game-description" name="description" maxlength="120" placeholder="Waar gaat je game over?">
+          <label for="new-game-emoji">Game-icoon</label>
+          <select id="new-game-emoji" name="emoji">
+            <option value="🎮">🎮 Controller</option>
+            <option value="👾">👾 Alien</option>
+            <option value="🚀">🚀 Raket</option>
+            <option value="⚽">⚽ Voetbal</option>
+            <option value="🏎️">🏎️ Raceauto</option>
+            <option value="🧩">🧩 Puzzel</option>
+            <option value="🧙">🧙 Tovenaar</option>
+            <option value="🐉">🐉 Draak</option>
+            <option value="⭐">⭐ Ster</option>
+            <option value="💎">💎 Edelsteen</option>
+          </select>
+          <label for="new-game-url">Game-URL <span class="label-optional">(optioneel)</span></label>
+          <input id="new-game-url" name="url" type="url" placeholder="https://voorbeeld.nl/game">
+          <div class="or-divider"><span>of upload een HTML-game</span></div>
+          <label class="upload-control" for="new-game-file">
+            <span class="upload-icon">↑</span>
+            <span><strong>Kies een HTML-bestand</strong><small id="upload-filename">Maximaal 500 KB</small></span>
+            <input id="new-game-file" name="file" type="file" accept=".html,.htm,text/html">
+          </label>
+          <p class="form-error" id="add-error" role="alert"></p>
+          <button class="button button-primary button-full" id="add-game-submit" type="submit">Game toevoegen ＋</button>
+          <button class="text-button" id="cancel-game-edit" type="button" hidden>Wijzigen annuleren</button>
+        </form>
+        <div class="admin-list-wrap">
+          <h3>Toegevoegde games</h3>
+          <ul id="admin-game-list" class="admin-game-list"></ul>
+        </div>
+        <button class="text-button" id="admin-logout" type="button">Uitloggen</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
