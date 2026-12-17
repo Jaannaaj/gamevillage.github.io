@@ -1,7 +1,7 @@
 # GameVillage
 
 Een statische gameportal voor GitHub Pages. De arcade bevat Neonjacht, Ijsduel,
-Koekjescraft en Lantaarn, en kan via Admin worden uitgebreid met eigen games.
+Koekjescraft, Lantaarn en Zombie Arena 3D, en kan via Admin worden uitgebreid met eigen games.
 
 ## Games toevoegen
 

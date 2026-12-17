@@ -33,6 +33,14 @@ const BUILTIN_GAMES = [{
   category: "Actie",
   art: "art-lantern",
   url: "./Lantaarn.html"
+}, {
+  id: "zombie-arena-3d",
+  title: "Zombie Arena 3D",
+  description: "Versla golven zombies in een 3D-arena.",
+  emoji: "🧟",
+  category: "Actie",
+  art: "art-zombie",
+  url: "./Zombie_Arena_3D.html"
 }];
 
 const gameGrid = document.querySelector("#game-grid");
