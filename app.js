@@ -108,7 +108,7 @@ function openGameInNewTab(game) {
   if (game.url) {
     let url;
     try {
-      url = new URL(game.url);
+      url = new URL(game.url, window.location.href);
     } catch {
       showToast("Deze game heeft geen geldige URL.");
       return;
