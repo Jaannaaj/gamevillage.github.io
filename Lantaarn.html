@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lantaarn</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dfe7ee;--panel:#f4f7fa;--ink:#17222e;--mute:#4f6072;--accent:#b8590a;--line:#b8c6d4;--btn:#17222e;--btnink:#ffe9c2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a111b;--panel:#121c29;--ink:#e8eef5;--mute:#93a4b6;--accent:#ffb454;--line:#243449;--btn:#ffd27a;--btnink:#1a1206}}
+:root[data-theme="dark"]{--bg:#0a111b;--panel:#121c29;--ink:#e8eef5;--mute:#93a4b6;--accent:#ffb454;--line:#243449;--btn:#ffd27a;--btnink:#1a1206}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 12px 28px}
+h1{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:2rem;letter-spacing:.02em}
+.sub{margin:-6px 0 0;color:var(--mute);font-size:.95rem}
+.bar{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;width:min(96vw,860px);font-variant-numeric:tabular-nums}
+.bar b{color:var(--accent)}
+#hearts{letter-spacing:3px;color:#e5484d}
+.view{position:relative;width:min(96vw,860px);aspect-ratio:8/5;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25);background:#06100d}
+#c{width:100%;height:100%;display:block;touch-action:none;cursor:none}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px;background:rgba(4,8,14,.78);color:#f1f5f9}
+#ov h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:2.2rem}
+#ov p{margin:0;max-width:32em;line-height:1.45;color:#cbd5e1}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;background:var(--btn);color:var(--btnink);padding:10px 26px;font-weight:600}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);padding:6px 14px;font-weight:400}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.meter{width:min(96vw,860px);height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff8a2a,#ffd27a)}
+.note{margin:0;max-width:44em;text-align:center;color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Lantaarn</h1>
+<p class="sub">Een lichtje in het donkere bos</p>
+<div class="bar">
+<span id="hearts" aria-label="Levens"></span>
+<span>Vuurvliegjes: <b id="sc">0</b></span>
+<span>Record: <b id="bs">0</b></span>
+<button class="ghost" id="snd" aria-pressed="true">Geluid: aan</button>
+</div>
+<div class="view">
+<canvas id="c" width="800" height="500" aria-label="Het donkere bos met jouw lantaarn"></canvas>
+<div id="ov"><h2 id="ot"></h2><p id="op"></p><button id="go"></button></div>
+</div>
+<div class="meter" role="img" aria-label="Hoeveel licht je lantaarn nog heeft"><i id="mt"></i></div>
+<p class="note">Beweeg met je muis of vinger, of gebruik de pijltjes of WASD. Escape of P zet het spel op pauze.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('c'),g=cv.getContext('2d'),W=800,H=500;
+const dark=document.createElement('canvas');dark.width=W;dark.height=H;const dg=dark.getContext('2d');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+// bos als achtergrond, eenmalig getekend
+const bgc=document.createElement('canvas');bgc.width=W;bgc.height=H;
+(function(){
+  const x=bgc.getContext('2d');let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#16301f');gr.addColorStop(1,'#0d1f19');
+  x.fillStyle=gr;x.fillRect(0,0,W,H);
+  for(let i=0;i<650;i++){
+    x.strokeStyle='rgba(70,130,86,'+(.15+r()*.35)+')';const px=r()*W,py=r()*H;
+    x.beginPath();x.moveTo(px,py);x.lineTo(px+(r()-.5)*7,py-4-r()*9);x.stroke();
+  }
+  for(let i=0;i<16;i++){
+    const px=r()*W,py=r()*H,rad=20+r()*28;
+    x.fillStyle='rgba(5,14,10,.55)';x.beginPath();x.arc(px+8,py+10,rad,0,7);x.fill();
+    x.fillStyle='#0f2a1b';x.beginPath();x.arc(px,py,rad,0,7);x.fill();
+    x.fillStyle='#1a4a2c';x.beginPath();x.arc(px-rad*.25,py-rad*.25,rad*.6,0,7);x.fill();
+  }
+})();
+
+let state='menu',P,tgt,R,hearts,score,time,inv,flies,shades,parts,best=0,sound=true,t0=0;
+const K={},MAXR=240;
+try{best=+localStorage.getItem('lantaarn-best')||0}catch(e){}
+$('bs').textContent=best;
+
+function fly(){let x,y;do{x=rnd(30,W-30);y=rnd(30,H-30)}while(P&&Math.hypot(x-P.x,y-P.y)<120);flies.push({x,y,a:rnd(0,6.28),ph:rnd(0,6.28)})}
+function addShade(){let x,y;do{x=rnd(0,W);y=rnd(0,H)}while(Math.hypot(x-P.x,y-P.y)<260);shades.push({x,y,ph:rnd(0,6.28)})}
+function reset(){
+  P={x:W/2,y:H/2};tgt={x:P.x,y:P.y};R=190;hearts=3;score=0;time=0;inv=0;flies=[];shades=[];parts=[];
+  for(let i=0;i<4;i++)fly();addShade();hud();
+}
+function hud(){
+  $('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);
+  $('sc').textContent=score;$('bs').textContent=best;
+}
+// geluid
+let ac;
+function beep(f,d,type,v){
+  if(!sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),gn=ac.createGain(),n=ac.currentTime;
+    o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(v||.07,n);gn.gain.exponentialRampToValueAtTime(.0001,n+d);
+    o.connect(gn);gn.connect(ac.destination);o.start();o.stop(n+d);
+  }catch(e){}
+}
+function spark(x,y,n){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(30,110);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.7})}}
+function ov(t,p,b){$('ot').textContent=t;$('op').textContent=p;$('go').textContent=b;$('ov').hidden=false;$('go').focus()}
+function over(why){
+  state='over';beep(220,.6,'triangle',.1);
+  const nb=score>best;
+  if(nb){best=score;try{localStorage.setItem('lantaarn-best',best)}catch(e){}}
+  hud();
+  ov(why,'Je ving '+score+' vuurvliegjes in '+Math.round(time)+' seconden.'+(nb?' Dat is een nieuw record!':' Je record is '+best+'.'),'Opnieuw proberen');
+}
+function pause(on){
+  if(on&&state==='play'){state='pause';ov('Gepauzeerd','Het bos wacht op je.','Verder')}
+  else if(!on&&state==='pause'){state='play';$('ov').hidden=true}
+}
+function update(dt){
+  time+=dt;inv=Math.max(0,inv-dt);
+  const kx=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),ky=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);
+  if(kx||ky){const l=Math.hypot(kx,ky);P.x+=kx/l*250*dt;P.y+=ky/l*250*dt;tgt.x=P.x;tgt.y=P.y}
+  else{
+    const dx=tgt.x-P.x,dy=tgt.y-P.y,d=Math.hypot(dx,dy);
+    if(d>1){const m=Math.min(Math.min(d*6,270)*dt,d);P.x+=dx/d*m;P.y+=dy/d*m}
+  }
+  P.x=Math.max(10,Math.min(W-10,P.x));P.y=Math.max(10,Math.min(H-10,P.y));
+  R-=(7+score*.2)*dt;
+  for(const f of flies.slice()){
+    f.a+=(Math.random()-.5)*3*dt;f.x+=Math.cos(f.a)*24*dt;f.y+=Math.sin(f.a)*24*dt;
+    if(f.x<10||f.x>W-10||f.y<10||f.y>H-10){f.a+=Math.PI;f.x=Math.max(10,Math.min(W-10,f.x));f.y=Math.max(10,Math.min(H-10,f.y))}
+    if(Math.hypot(f.x-P.x,f.y-P.y)<18){
+      flies.splice(flies.indexOf(f),1);score++;R=Math.min(MAXR,R+32);spark(f.x,f.y,10);
+      beep(660,.12);setTimeout(()=>beep(990,.16),70);fly();hud();
+    }
+  }
+  const want=Math.min(7,1+(score/4|0));
+  while(shades.length<want)addShade();
+  for(const s of shades.slice()){
+    const dx=P.x-s.x,dy=P.y-s.y,d=Math.hypot(dx,dy)||1,lit=d<R*.9;
+    const sp=(48+Math.min(score,40)*1.6)*(lit?.45:1)*dt;
+    s.x+=dx/d*sp;s.y+=dy/d*sp;
+    if(d<17&&inv<=0){
+      hearts--;inv=1.5;shades.splice(shades.indexOf(s),1);addShade();spark(P.x,P.y,14);beep(110,.3,'sawtooth',.12);hud();
+      if(hearts<=0){over('De schaduwen hebben je gepakt');return}
+    }
+  }
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}
+  parts=parts.filter(p=>p.l>0);
+  if(R<26)over('Je lantaarn is gedoofd');
+}
+function draw(){
+  g.globalCompositeOperation='source-over';
+  g.drawImage(bgc,0,0);
+  for(const s of shades){
+    const w=1+Math.sin(t0*4+s.ph)*.12;
+    g.fillStyle='#2a1740';g.strokeStyle='#7a56a0';g.lineWidth=2;
+    g.beginPath();g.ellipse(s.x,s.y,17*w,15/w,0,0,7);g.fill();g.stroke();
+  }
+  // duisternis met een gat rond de lantaarn
+  const rr=Math.max(0,R)*(1+Math.sin(t0*9)*.015+Math.sin(t0*23)*.01);
+  dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);
+  dg.fillStyle='rgba(4,7,16,.975)';dg.fillRect(0,0,W,H);
+  dg.globalCompositeOperation='destination-out';
+  const gr=dg.createRadialGradient(P.x,P.y,rr*.12,P.x,P.y,rr+1);
+  gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.6,'rgba(0,0,0,.85)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  dg.fillStyle=gr;dg.beginPath();dg.arc(P.x,P.y,rr+1,0,7);dg.fill();
+  g.drawImage(dark,0,0);
+  // warm gloed, vuurvliegjes en ogen stralen altijd
+  g.globalCompositeOperation='lighter';
+  const wg=g.createRadialGradient(P.x,P.y,0,P.x,P.y,rr+1);
+  wg.addColorStop(0,'rgba(255,190,90,.22)');wg.addColorStop(1,'rgba(255,190,90,0)');
+  g.fillStyle=wg;g.beginPath();g.arc(P.x,P.y,rr+1,0,7);g.fill();
+  for(const f of flies){
+    const tw=.6+.4*Math.sin(t0*5+f.ph),fg=g.createRadialGradient(f.x,f.y,0,f.x,f.y,16);
+    fg.addColorStop(0,'rgba(255,240,150,'+tw+')');fg.addColorStop(1,'rgba(255,220,90,0)');
+    g.fillStyle=fg;g.beginPath();g.arc(f.x,f.y,16,0,7);g.fill();
+    g.fillStyle='#fff7c2';g.fillRect(f.x-1.5,f.y-1.5,3,3);
+  }
+  for(const s of shades){
+    const lit=Math.hypot(s.x-P.x,s.y-P.y)<rr*.9;
+    g.fillStyle='rgba(255,226,150,'+(lit?1:.5)+')';
+    g.beginPath();g.arc(s.x-6,s.y-3,2.4,0,7);g.arc(s.x+6,s.y-3,2.4,0,7);g.fill();
+  }
+  for(const p of parts){g.fillStyle='rgba(255,220,120,'+Math.max(0,p.l)+')';g.fillRect(p.x-1.5,p.y-1.5,3,3)}
+  g.globalCompositeOperation='source-over';
+  // de lantaarn zelf
+  if(!(inv>0&&((t0*14)|0)%2)){
+    g.fillStyle='#3a2a1a';g.fillRect(P.x-6,P.y-11,12,3);
+    g.strokeStyle='#3a2a1a';g.lineWidth=2;g.beginPath();g.arc(P.x,P.y-11,5,Math.PI,0);g.stroke();
+    g.fillStyle='#ffd27a';g.beginPath();g.roundRect(P.x-6,P.y-8,12,15,3);g.fill();
+    g.fillStyle='#fff3c4';g.beginPath();g.ellipse(P.x,P.y-1,2.5,4,0,0,7);g.fill();
+    g.fillStyle='#3a2a1a';g.fillRect(P.x-6,P.y+6,12,3);
+  }
+  $('mt').style.width=Math.max(0,Math.min(100,R/MAXR*100))+'%';
+}
+let last=performance.now();
+function loop(n){
+  const dt=Math.min(.05,(n-last)/1000);last=n;t0+=dt;
+  if(state==='play')update(dt);
+  else if(state==='menu'){P.x=W/2+Math.cos(t0*.7)*170;P.y=H/2+Math.sin(t0*1.1)*90}
+  draw();requestAnimationFrame(loop);
+}
+function aim(e){
+  if(state!=='play')return;
+  const r=cv.getBoundingClientRect();
+  tgt.x=(e.clientX-r.left)/r.width*W;tgt.y=(e.clientY-r.top)/r.height*H;
+}
+cv.addEventListener('pointermove',aim);
+cv.addEventListener('pointerdown',aim);
+addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&e.target===document.body)e.preventDefault();
+  K[e.code]=true;
+  if(e.code==='Escape'||e.code==='KeyP')pause(state==='play');
+});
+addEventListener('keyup',e=>{K[e.code]=false});
+addEventListener('blur',()=>{for(const k in K)K[k]=false;pause(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+$('go').onclick=()=>{
+  $('go').blur();
+  if(state==='pause'){pause(false);return}
+  reset();state='play';$('ov').hidden=true;
+};
+$('snd').onclick=()=>{
+  sound=!sound;$('snd').textContent='Geluid: '+(sound?'aan':'uit');$('snd').setAttribute('aria-pressed',sound);
+};
+reset();
+ov('Lantaarn','Het bos is donker en het licht van je lantaarn dooft langzaam. Vang vuurvliegjes om hem bij te vullen. Schaduwen sluipen op je af, maar in het licht zijn ze trager. Raken ze je drie keer, dan is het voorbij.','Start');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

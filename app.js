@@ -25,6 +25,14 @@ const BUILTIN_GAMES = [{
   category: "Idle",
   art: "art-cookie",
   url: "./Koekjescraft.html"
+}, {
+  id: "lantaarn",
+  title: "Lantaarn",
+  description: "Vang lichtjes in het donkere bos en ontwijk de schaduwen.",
+  emoji: "🏮",
+  category: "Actie",
+  art: "art-lantern",
+  url: "./Lantaarn.html"
 }];
 
 const gameGrid = document.querySelector("#game-grid");
