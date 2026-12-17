@@ -63,7 +63,7 @@ canvas{display:block}
   <p id="msg">Je begint met een pistool en 2 granaten. Na elke golf verschijnt er een kist in het midden met wapens, granaten en eten!</p>
   <div id="maps"><button class="map on" data-m="0">🏘️ Dorp</button><button class="map" data-m="1">🏜️ Woestijn</button><button class="map" data-m="2">❄️ Sneeuw</button></div>
   <p><b>WASD</b> lopen · <b>Muis</b> richten · <b>Klik</b> schieten · <b>Spatie</b> springen · <b>Rechtermuisknop</b> scope (sniper) · <b>R</b> herladen · <b>Shift</b> rennen<br><b>G</b> granaat · <b>E</b> kist openen · <b>1–4</b> of scrollwiel wapen kiezen · <b>P/Esc</b> pauze · <b>F</b> volledig scherm<br>Muis werkt niet? Pijltjestoetsen draaien, Enter schiet, Z zoomt.<br>Je kogels zijn beperkt: pak de gele munitiekistjes die zombies laten vallen. Spring op kisten om zombies te ontwijken, maar spuwers gooien kogels terug!</p>
-  <div><button id="go">Start</button><button id="menu" class="alt" style="display:none">Hoofdmenu</button><button id="fs" class="alt">Volledig scherm</button></div>
+  <div><button id="go">Eindeloos</button><button id="story">📖 Verhaalmodus</button><button id="menu" class="alt" style="display:none">Hoofdmenu</button><button id="fs" class="alt">Volledig scherm</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -86,7 +86,7 @@ const mapG=new THREE.Group();scene.add(mapG);
 const obs=[],mat=c=>new THREE.MeshLambertMaterial({color:c});
 function box(w,h,d,c,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);(p||mapG).add(m);return m}
 const addObs=(x,z,r,h)=>obs.push({x,z,r,h});
-function clearMap(){while(mapG.children.length)mapG.remove(mapG.children[0]);obs.length=0}
+function clearMap(){while(mapG.children.length)mapG.remove(mapG.children[0]);obs.length=0;houses.length=0}
 function theme(sky,n,f,hc,hg,sc,sp){scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,n,f);hemi.color.set(hc);hemi.groundColor.set(hg);sun.color.set(sc);sunBall.material.color.set(sc);sunBall.position.set(sp[0],sp[1],sp[2])}
 function tower(x,z,n){for(let i=0;i<n;i++)box(1.4,1.4,1.4,i%2?0xc89a5a:0xb88a4a,x,.7+i*1.4,z);addObs(x,z,.85,1.4*n)}
 function stairs(x,z){tower(x,z,3);tower(x+1.5,z,2);tower(x+3,z,1);tower(x,z+1.5,1)}
@@ -94,6 +94,85 @@ function house(x,z,c,rc){const g=new THREE.Group();g.position.set(x,0,z);mapG.ad
   box(9,4,7,c,0,2,0,g);const r=new THREE.Mesh(new THREE.ConeGeometry(6.9,2.8,4),mat(rc));r.rotation.y=Math.PI/4;r.position.y=5.4;r.scale.z=.8;g.add(r);
   box(1.2,2.2,.12,0x4a3320,0,1.1,s*3.52,g);box(1.4,1.1,.12,0x7fb4d8,-2.8,2.3,s*3.52,g);box(1.4,1.1,.12,0x7fb4d8,2.8,2.3,s*3.52,g);
   addObs(x-2.4,z,3.8);addObs(x+2.4,z,3.8)}
+const LV=[
+{map:0,n:2,out:8,ty:'n',t:'Level 1 – Het dorp',s:'Dag 3 van de uitbraak. Over de radio komen noodsignalen uit het dorp: overlevenden zitten opgesloten in hun huizen. Zoek eerst de kist in het midden, trap dan de deuren in, versla de zombies en haal de overlevenden eruit.',w:'Je hebt de eerste overlevenden gered. Ze vertellen over een verlaten legerpost in de woestijn.'},
+{map:1,n:3,out:10,ty:'nnr',t:'Level 2 – De woestijnpost',s:'Bij de legerpost zitten nog mensen vast in de gebouwen. De zombies zijn hier sneller. Blijf in beweging.',w:'De groep is gered. Een van hen hoorde een radiosignaal uit de bergen in het noorden.'},
+{map:2,n:3,out:12,ty:'nnrs',t:'Level 3 – Het sneeuwdorp',s:'In de sneeuw wachten spugende zombies. Drie families zitten ingesloten. Gebruik kisten en torens om de spuwers te ontwijken.',w:'Het sneeuwdorp is ontzet. Alleen je oude dorp ligt nog tussen jullie en de veilige zone.'},
+{map:0,n:4,out:14,ty:'nnrsb',t:'Level 4 – Terug naar huis',s:'De horde heeft het dorp overspoeld, en er zijn brutes bij. Red de laatste vier overlevenden. Alles wat je hebt mag erop.',w:'Alle overlevenden zijn gered! Samen vertrekken jullie naar de veilige zone. De apocalyps is nog niet voorbij, maar er is hoop.'}];
+function storyHouse(x,z,c,rc,i){
+  const g=new THREE.Group();g.position.set(x,0,z);mapG.add(g);const s=z<0?1:-1,fz=s*3.5;
+  box(9,4,.4,c,0,2,-fz,g);box(.4,4,7,c,-4.5,2,0,g);box(.4,4,7,c,4.5,2,0,g);
+  box(3.5,4,.4,c,-2.75,2,fz,g);box(3.5,4,.4,c,2.75,2,fz,g);box(2,1.4,.4,c,0,3.3,fz,g);
+  box(9,.1,7,0x8a6a4a,0,.05,0,g);
+  const r=new THREE.Mesh(new THREE.ConeGeometry(6.9,2.8,4),mat(rc));r.rotation.y=Math.PI/4;r.position.y=5.4;r.scale.z=.8;g.add(r);
+  box(2.2,.8,1,0x6a4a3a,-2.5,.4,-s*1.8,g);box(1.6,.6,.8,0x8a3a3a,2.8,.3,-s*2.2,g);
+  const door=box(1.9,2.6,.25,0x4a3320,0,1.3,fz,g);
+  const l=new THREE.PointLight(0xffe0a0,.9,11);l.position.set(0,2.8,0);g.add(l);
+  for(let k=-4;k<=4;k++)addObs(x+k,z-fz,.55);
+  for(let j=-3;j<=3;j++){addObs(x-4.5,z+j,.55);addObs(x+4.5,z+j,.55)}
+  [-4,-3,-2,2,3,4].forEach(k=>addObs(x+k,z+fz,.55));
+  const d1={x:x-.5,z:z+fz,r:.65},d2={x:x+.5,z:z+fz,r:.65};obs.push(d1,d2);
+  houses.push({i,x,z,s,g,door,d1,d2,broken:false,prog:0,last:0});
+}
+function addZ(T,x,z){const m=makeZombie(T[(R()*T.length)|0]);m.position.set(x,0,z);m.userData.idle=true;m.userData.ar=18;scene.add(m);zombies.push(m);return m}
+function spawnStory(L){
+  const ids=[0,1,2,3].sort(()=>R()-.5);
+  houses.forEach((h,i)=>{
+    for(let k=0;k<2+lvl;k++){const z=addZ(L.ty,h.x+(R()-.5)*6.5,h.z+(R()-.5)*4.5);z.userData.ar=7;z.userData.house=i}
+    if(ids.indexOf(i)<L.n){
+      const m=makeZombie('h');m.position.set(h.x+(R()-.5)*2,.06,h.z-h.s*1.5);
+      const b=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,8,12,1,true),new THREE.MeshBasicMaterial({color:0x4cff7a,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));b.position.y=6.5;m.add(b);
+      scene.add(m);surv.push({m});
+    }else drop(new THREE.Vector3(h.x,0,h.z),2);
+  });
+  for(let i=0;i<L.out;i++){
+    let x,z,t=0;do{x=(R()-.5)*2*(A-4);z=(R()-.5)*2*(A-4)}while(t++<40&&(Math.hypot(x,z)<14||obs.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+1.5)));
+    addZ(L.ty,x,z);
+  }
+  spawnChest();
+}
+function startLevel(n,skip){
+  story=true;lvl=n;const L=LV[n];loadMap(L.map);
+  if(n===3)theme(0xd98a5e,25,100,0xffd8b0,0x7a5a4a,0xff9a50,[-90,25,-170]);
+  wave=n+1;need=L.n;rescued=0;htm=22;
+  W.forEach((w,i)=>w.own=i<=Math.min(n,3));gren=2+n;
+  spawnStory(L);hud();
+  if(!skip){state='intro';show(L.t,L.s+' Doel: red '+L.n+' overlevenden.','Begin level')}
+}
+function breakDoor(h){
+  h.broken=true;h.g.remove(h.door);obs.splice(obs.indexOf(h.d1),1);obs.splice(obs.indexOf(h.d2),1);
+  beep(70);say('Deur ingetrapt! Zombies binnen!');
+  zombies.forEach(z=>{if(z.userData.house===h.i)z.userData.idle=false});
+}
+function tryRescue(){
+  const p=camera.position;
+  for(let i=0;i<surv.length;i++){const s=surv[i];
+    if(Math.hypot(p.x-s.m.position.x,p.z-s.m.position.z)<2.5){
+      scene.remove(s.m);surv.splice(i,1);rescued++;score+=200;hp=Math.min(100,hp+15);beep(880);say('Overlevende gered! '+rescued+'/'+need);hud();
+      if(rescued>=need)winLevel();return true}}
+  return false;
+}
+function winLevel(){
+  state='win';unscope();if(document.pointerLockElement)document.exitPointerLock();
+  const last=lvl>=LV.length-1;
+  show(last?'EINDE VAN HET VERHAAL':'LEVEL VOLTOOID',LV[lvl].w,last?'Hoofdmenu':'Volgend level');
+}
+function storyUpdate(dt,p){
+  let msg='';
+  if(chest&&Math.hypot(p.x-chest.position.x,p.z-chest.position.z)<3.2)msg='Druk op E om de kist te openen';
+  surv.forEach(s=>{const u=s.m.userData;u.t+=dt*5;u.armL.rotation.x=-2.8+Math.sin(u.t)*.3;u.armR.rotation.x=-2.8-Math.sin(u.t)*.3;s.m.lookAt(p.x,0,p.z);
+    if(Math.hypot(p.x-s.m.position.x,p.z-s.m.position.z)<2.5)msg='Druk op E om de overlevende te redden'});
+  houses.forEach(h=>{
+    if(h.broken)return;
+    const dd=Math.hypot(p.x-h.x,p.z-(h.z+h.s*3.5)),on=dd<3&&keys.KeyE;
+    if(dd<3&&!msg)msg=h.prog>0?'Inbreken… '+Math.round(h.prog*100)+'%':'Houd E ingedrukt om de deur in te trappen';
+    if(on){h.prog+=dt/1.8;if((h.prog*6|0)!==h.last){h.last=h.prog*6|0;beep(110);h.door.position.x=(R()-.5)*.1}if(h.prog>=1)breakDoor(h)}
+    else h.prog=Math.max(0,h.prog-dt*.5);
+  });
+  htm-=dt;
+  if(htm<=0&&zombies.length<40){htm=22;for(let i=0;i<2;i++){const a=R()*6.28,z=addZ(LV[lvl].ty,cl(p.x+Math.cos(a)*34),cl(p.z+Math.sin(a)*34));z.userData.idle=false}}
+  $('hint').textContent=msg;$('hint').style.opacity=msg?1:0;
+}
 const DES={sky:0xf0c89a,n:30,f:120,hc:0xfff0d8,hg:0xc9a46a,sc:0xffd08a,sp:[-90,40,-170],g:[38,70,60],wall:0x9a6b3f,ring:[0xc99a5e,0xb5834a],tree:'c',hc2:[0xd8b88a,0xc9986a],roof:0xa8553a,rock:0x9a8a78,leaf:[0x4a8a4a]};
 const SNOW={sky:0xdfe9f2,n:15,f:90,hc:0xf0f6ff,hg:0xaabbd0,sc:0xffffff,sp:[80,60,-170],g:[210,25,92],wall:0x6a5a4a,ring:[0xe8eef5,0xc5d3e0],tree:'p',hc2:[0x8a5a3a,0x6a4a2a],roof:0xf2f6fa,rock:0x8a97a5,leaf:[0x2f6a45,0xeaf2f4]};
 function buildGeneric(C){
@@ -105,7 +184,7 @@ function buildGeneric(C){
   const gd=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({map:t}));gd.rotation.x=-Math.PI/2;mapG.add(gd);
   [[0,-A,2*A,.4],[0,A,2*A,.4],[-A,0,.4,2*A],[A,0,.4,2*A]].forEach(([a,b,w,d])=>box(w,2.2,d,C.wall,a,1.1,b));
   for(let i=0;i<18;i++){const a=i/18*6.283,hh=20+R()*16,m=new THREE.Mesh(new THREE.ConeGeometry(22+R()*12,hh,7),mat(C.ring[i%2]));m.position.set(Math.cos(a)*100,hh/2-2,Math.sin(a)*100);mapG.add(m)}
-  [[-30,-28],[30,-30],[-32,27],[32,28]].forEach(([a,b],i)=>house(a,b,C.hc2[i%2],C.roof));
+  [[-30,-28],[30,-30],[-32,27],[32,28]].forEach(([a,b],i)=>story?storyHouse(a,b,C.hc2[i%2],C.roof,i):house(a,b,C.hc2[i%2],C.roof));
   for(let n=0,i=0;i<150&&n<45;i++){
     const x=(R()-.5)*2*(A-3),z=(R()-.5)*2*(A-3);
     if(Math.hypot(x,z)<12||obs.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+2))continue;
@@ -140,7 +219,7 @@ flat(new THREE.CircleGeometry(2.2,24),0x4aa3c8,.04);
 // bergen
 for(let i=0;i<18;i++){const a=i/18*6.283,h=22+R()*16,m=new THREE.Mesh(new THREE.ConeGeometry(22+R()*12,h,7),mat(i%3?0x5f8f5a:0x7a8f9a));m.position.set(Math.cos(a)*100,h/2-2,Math.sin(a)*100);scene.add(m)}
 // huizen
-[[-30,-28,0xd9b38c],[30,-30,0xc7d6e0],[-32,27,0xe0c3c3],[32,28,0xcfe0c0]].forEach(([x,z,c])=>{
+[[-30,-28,0xd9b38c],[30,-30,0xc7d6e0],[-32,27,0xe0c3c3],[32,28,0xcfe0c0]].forEach(([x,z,c],hi)=>{if(story){storyHouse(x,z,c,0x8a3b2e,hi);return}
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const s=z<0?1:-1;
   box(9,4,7,c,0,2,0,g);
   const roof=new THREE.Mesh(new THREE.ConeGeometry(6.9,2.8,4),mat(0x8a3b2e));roof.rotation.y=Math.PI/4;roof.position.y=5.4;roof.scale.z=.8;g.add(roof);
@@ -197,12 +276,13 @@ const TY={
  n:{hp:3,sp:1,sc:1,dmg:10,pts:30,skin:[0x6b9a55,0x7aa86a,0x8aa070],shirt:[0x3a4a6a,0x6a3a3a,0x4a5a3a,0x5a5a62],pants:[0x2a2a3a,0x3a3328]},
  r:{hp:2,sp:2.1,sc:.92,dmg:7,pts:40,skin:[0xa6b86a],shirt:[0xb03030],pants:[0x222222]},
  b:{hp:14,sp:.7,sc:1.5,dmg:22,pts:120,skin:[0x4f6f4a],shirt:[0x3a2a2a],pants:[0x1e1e24]},
- s:{hp:3,sp:.9,sc:1,dmg:8,pts:50,skin:[0x9acd32],shirt:[0x556b2f],pants:[0x2a3a2a]}};
+ s:{hp:3,sp:.9,sc:1,dmg:8,pts:50,skin:[0x9acd32],shirt:[0x556b2f],pants:[0x2a3a2a]},
+ h:{hp:99,sp:0,sc:1,dmg:0,pts:0,skin:[0xe3b690],shirt:[0x2a7ac0,0xc0782a,0x3aa05a],pants:[0x3a3a5a]}};
 const pick=a=>a[(R()*a.length)|0];
 function makeZombie(k){
   const T=TY[k],g=new THREE.Group();
   const skin=mat(pick(T.skin)),shirt=mat(pick(T.shirt)),pants=mat(pick(T.pants)),hair=mat(pick([0x2a1a10,0x555555,0x111111])),blood=mat(0x7a1010),dark=mat(0x151515);
-  const eye=new THREE.MeshBasicMaterial({color:k==='r'?0xff3030:k==='s'?0x7cff3a:0xffe34a});
+  const eye=new THREE.MeshBasicMaterial({color:k==='r'?0xff3030:k==='s'?0x7cff3a:k==='h'?0x222222:0xffe34a});
   const S=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(p||g).add(o);return o};
   const sph=(r,m,x,y,z,p,sx=1,sy=1,sz=1)=>{const o=S(new THREE.SphereGeometry(r,18,14),m,x,y,z,p);o.scale.set(sx,sy,sz);return o};
   const cyl=(r1,r2,h,m,x,y,z,p,sz=1)=>{const o=S(new THREE.CylinderGeometry(r1,r2,h,16),m,x,y,z,p);o.scale.z=sz;return o};
@@ -229,6 +309,7 @@ let state='menu',yaw=0,pitch=0,hp=100,score=0,wave=0,queue=0,spawnT=0,waveDelay=
 let cd=0,rl=0,flashT=0,locked=false,mouseDown=false,zoom=false,fy=0,vy=0;
 const keys={},zombies=[],tr=[],bul=[],pk=[],ray=new THREE.Raycaster();
 let chest=null,chestDone=false,gren=2;const gr=[],fx=[];
+let story=false,lvl=0,rescued=0,need=0,htm=22;const surv=[],houses=[];
 function ground(x,z,f){let g=0;for(const o of obs)if(o.h&&f>=o.h-.35&&Math.hypot(x-o.x,z-o.z)<o.r+.1)g=Math.max(g,o.h);return g}
 function push(p,r,j=0){for(const o of obs){if(o.h&&j>o.h-.35)continue;const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>0){p.x=o.x+dx/d*m;p.z=o.z+dz/d*m}}}
 function say(t){const b=$('banner');b.textContent=t;b.style.opacity=1;setTimeout(()=>b.style.opacity=0,2400)}
@@ -237,7 +318,7 @@ function hud(){
   $('hpfill').style.width=Math.max(0,hp)+'%';
   $('ammo').innerHTML=rl>0?'Herladen…':w.a+' / '+w.res;
   $('ammo').innerHTML+='<small>'+w.n+' · 💣 '+gren+' (G)</small>';
-  $('score').textContent='Score: '+score;$('wave').textContent='Golf '+wave;
+  $('score').textContent='Score: '+score;$('wave').textContent=story?'Gered '+rescued+'/'+need:'Golf '+wave;
   $('wpn').innerHTML=W.map((x,i)=>`<span class="${i===cur?'on':''}" style="${x.own?'':'display:none'}">${i+1} ${x.n}</span>`).join('');
 }
 function unscope(){zoom=false;$('scope').style.display='none';gun.visible=true;camera.fov=75;camera.updateProjectionMatrix();$('cross').style.visibility='visible'}
@@ -284,7 +365,7 @@ function drop(pos,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGe
 function spit(z){const m=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),new THREE.MeshBasicMaterial({color:0x7cff3a}));m.position.set(z.position.x,1.7,z.position.z);scene.add(m);const t=new THREE.Vector3(camera.position.x,camera.position.y-.3,camera.position.z);bul.push({m,v:t.sub(m.position).normalize().multiplyScalar(13),t:4});beep(260)}
 function hurt(z,d,head){
   const u=z.userData;if(u.dead)return;
-  u.hp-=d*(head?2:1);u.fl=.1;score+=head?10:4;
+  u.hp-=d*(head?2:1);u.idle=false;u.fl=.1;score+=head?10:4;
   if(u.hp<=0){u.dead=.01;score+=u.pts+(head?20:0);if(R()<.4||u.big||totalAmmo()<12)drop(z.position,u.big?3:1)}
   z.position.addScaledVector(new THREE.Vector3(0,0,-1).applyQuaternion(z.quaternion),u.big?.05:.2);
   $('cross').style.background='#f33';setTimeout(()=>$('cross').style.background='#fff',90);
@@ -335,7 +416,7 @@ function update(dt){
   p.x=cl(p.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp);p.z=cl(p.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp);
   push(p,.4,fy);const gd=ground(p.x,p.z,fy);vy-=22*dt;fy+=vy*dt;if(fy<=gd){fy=gd;vy=0}
   p.y=1.7+fy+((f||s)&&fy===gd?Math.sin(performance.now()/110)*.04:0);
-  if(queue>0){spawnT-=dt;if(spawnT<=0){spawn();queue--;spawnT=Math.max(.4,1.6-wave*.1)}}
+  if(story){}else if(queue>0){spawnT-=dt;if(spawnT<=0){spawn();queue--;spawnT=Math.max(.4,1.6-wave*.1)}}
   else if(zombies.length===0){
     if(wave>0&&!chestDone){chestDone=true;spawnChest();waveDelay=35}
     waveDelay-=dt;
@@ -354,12 +435,14 @@ function update(dt){
     if(b.t<=0){boom(b.m.position);scene.remove(b.m);gr.splice(i,1)}}
   for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.t-=dt;const k=1-e.t/.4;e.m.scale.setScalar(.5+k*6);e.m.material.opacity=.8*(1-k);if(e.t<=0){scene.remove(e.m);fx.splice(i,1)}}
   if(chest){chest.userData.beam.material.opacity=.2+Math.sin(performance.now()/300)*.08;$('hint').style.opacity=Math.hypot(p.x-chest.position.x,p.z-chest.position.z)<3.2?1:0}
+  if(story)storyUpdate(dt,p);
   const base=1.6+wave*.15;
   for(let i=zombies.length-1;i>=0;i--){
     const z=zombies[i],u=z.userData;
     if(u.dead){u.dead+=dt;z.rotation.x=-Math.min(1.5,u.dead*4);if(u.dead>1.6){scene.remove(z);zombies.splice(i,1);hud()}continue}
     if(u.fl>0){u.fl-=dt;u.mats.forEach(m=>m.emissive.setHex(u.fl>0?0xaa0000:0))}
     const dx=p.x-z.position.x,dz=p.z-z.position.z,d=Math.hypot(dx,dz),sp2=u.k==='s';
+    if(u.idle){if(d<u.ar)u.idle=false;else continue}
     z.lookAt(p.x,0,p.z);
     const spd=Math.min(base*u.sp,7);
     if(d>(sp2?13:u.reach)){
@@ -383,21 +466,25 @@ function update(dt){
 function reset(){
   zombies.forEach(z=>scene.remove(z));zombies.length=0;
   camera.position.set(0,1.7,0);yaw=pitch=0;hp=100;score=0;wave=0;queue=0;waveDelay=.5;
-  W.forEach((w,i)=>{w.a=w.mag;w.res=w.r0;w.own=i===0});gren=2;killChest();chestDone=false;gr.forEach(b=>scene.remove(b.m));gr.length=0;fx.forEach(b=>scene.remove(b.m));fx.length=0;bul.forEach(b=>scene.remove(b.m));bul.length=0;pk.forEach(b=>scene.remove(b.m));pk.length=0;fy=0;vy=0;setW(0);
+  W.forEach((w,i)=>{w.a=w.mag;w.res=w.r0;w.own=i===0});gren=2;killChest();chestDone=false;surv.forEach(s=>scene.remove(s.m));surv.length=0;rescued=0;$('hint').textContent='Druk op E om de kist te openen';gr.forEach(b=>scene.remove(b.m));gr.length=0;fx.forEach(b=>scene.remove(b.m));fx.length=0;bul.forEach(b=>scene.remove(b.m));bul.length=0;pk.forEach(b=>scene.remove(b.m));pk.length=0;fy=0;vy=0;setW(0);
 }
 let mapI=0;const MAPS=[buildVillage,()=>buildGeneric(DES),()=>buildGeneric(SNOW)];
 function loadMap(i){mapI=i;clearMap();MAPS[i]();reset();document.querySelectorAll('.map').forEach((b,j)=>b.classList.toggle('on',j===i))}
-function toMenu(){state='menu';unscope();if(document.pointerLockElement)document.exitPointerLock();reset();show('ZOMBIE ARENA','Kies een map. Je begint met een pistool en 2 granaten.','Start')}
-function show(t,m,b){$('title').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('overlay').style.display='flex';$('maps').style.display=state==='pause'?'none':'flex';$('menu').style.display=state==='menu'?'none':'inline-block'}
-function gameOver(){state='over';unscope();if(document.pointerLockElement)document.exitPointerLock();show('GAME OVER','Je haalde golf '+wave+' met '+score+' punten.','Opnieuw')}
+function toMenu(){state='menu';unscope();if(document.pointerLockElement)document.exitPointerLock();story=false;loadMap(mapI);show('ZOMBIE ARENA','Kies een map voor de eindeloze modus, of speel het verhaal.','Eindeloos')}
+function show(t,m,b){$('title').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('overlay').style.display='flex';$('maps').style.display=(state==='pause'||state==='intro'||state==='win'||(story&&state==='over'))?'none':'flex';$('story').style.display=state==='menu'?'inline-block':'none';$('menu').style.display=state==='menu'?'none':'inline-block'}
+function gameOver(){state='over';unscope();if(document.pointerLockElement)document.exitPointerLock();show('GAME OVER',story?'Level mislukt. Gered: '+rescued+'/'+need+'.':'Je haalde golf '+wave+' met '+score+' punten.','Opnieuw')}
 function pause(){if(state!=='play')return;state='pause';unscope();if(document.pointerLockElement)document.exitPointerLock();show('PAUZE','Het spel staat stil. Klik om verder te gaan.','Verder')}
 function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
 $('go').onclick=()=>{
-  if(state!=='pause'){if(state==='menu'||state==='over')loadMap(mapI);reset()}
+  if(state==='win'&&lvl>=LV.length-1){toMenu();return}
+  if(state==='win'){startLevel(lvl+1);return}
+  if(story&&state==='over')startLevel(lvl,true);
+  else if(!story&&(state==='menu'||state==='over')){loadMap(mapI);reset()}
+  else if(state==='intro'){camera.position.set(0,1.7,0);yaw=pitch=0;fy=0;vy=0}
   state='play';$('overlay').style.display='none';
   try{renderer.domElement.requestPointerLock()}catch(e){}
 };
-$('fs').onclick=fs;$('fb').onclick=fs;$('pb').onclick=pause;$('menu').onclick=toMenu;
+$('fs').onclick=fs;$('fb').onclick=fs;$('pb').onclick=pause;$('menu').onclick=toMenu;$('story').onclick=()=>startLevel(0);
 document.querySelectorAll('.map').forEach(b=>b.onclick=()=>loadMap(+b.dataset.m));
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked)pause()});
 addEventListener('mousemove',e=>{if(!locked)return;const k=camera.fov/75;yaw-=e.movementX*.0022*k;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0022*k))});
@@ -416,7 +503,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Enter'&&!e.repeat)shoot();
   if(e.code==='KeyZ')toggleZoom();
   if(e.code==='KeyG'&&!e.repeat)throwG();
-  if(e.code==='KeyE'&&!e.repeat)openChest();
+  if(e.code==='KeyE'&&!e.repeat){if(!(story&&tryRescue()))openChest()}
   if(e.code.startsWith('Arrow'))e.preventDefault();
 });
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -426,7 +513,7 @@ let last=performance.now();
 (function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(state==='play')update(dt);else if(state==='menu'||state==='over'){camera.position.set(Math.cos(now/9000)*32,9,Math.sin(now/9000)*32);camera.lookAt(0,2,0);gun.visible=false}
+  if(state==='play')update(dt);else if(state==='menu'||state==='over'||state==='intro'||state==='win'){camera.position.set(Math.cos(now/9000)*32,9,Math.sin(now/9000)*32);camera.lookAt(0,2,0);gun.visible=false}
   renderer.render(scene,camera);
 })(last);
 </script>
