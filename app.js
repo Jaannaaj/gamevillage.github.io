@@ -17,6 +17,14 @@ const BUILTIN_GAMES = [{
   category: "Actie",
   art: "art-ice",
   url: "./Ijsduel.html"
+}, {
+  id: "koekjescraft",
+  title: "Koekjescraft",
+  description: "Bak koekjes, koop upgrades en bouw je eigen koekjesimperium.",
+  emoji: "🍪",
+  category: "Idle",
+  art: "art-cookie",
+  url: "./Koekjescraft.html"
 }];
 
 const gameGrid = document.querySelector("#game-grid");
