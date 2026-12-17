@@ -12,7 +12,7 @@ const BUILTIN_GAMES = [{
 }, {
   id: "ijsduel",
   title: "Ijsduel",
-  description: "Duw je tegenstanders van de ijsplaat en win het toernooi.",
+  description: "Duw je tegenstanders van het ijs en win het duel.",
   emoji: "⛸️",
   category: "Actie",
   art: "art-ice",
