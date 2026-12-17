@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Ijsduel</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#07131d;color:#eff8ff;overflow:hidden}
+    main{height:100vh;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:12px}
+    header{display:flex;align-items:center;justify-content:space-between;max-width:1000px;width:100%;margin:auto}
+    h1{margin:0;font-size:clamp(20px,4vw,32px);background:linear-gradient(90deg,#66c7ff,#ff9a55);background-clip:text;-webkit-background-clip:text;color:transparent}
+    #hud{display:flex;gap:7px;flex-wrap:wrap}.chip{padding:5px 9px;border:1px solid #31516a;border-radius:999px;background:#102a3a;font-size:12px}
+    #wrap{position:relative;width:min(100%,1000px);aspect-ratio:8/5;margin:auto;border:2px solid #31516a;border-radius:18px;overflow:hidden;box-shadow:0 15px 50px #0008}
+    canvas{width:100%;height:100%;display:block;touch-action:none}
+    #menu,#over,#pause{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#07131de8;backdrop-filter:blur(5px)}
+    [hidden]{display:none!important}
+    h2{margin:0 0 8px;font-size:clamp(24px,5vw,42px)}p{max-width:540px;margin:0 0 18px;color:#bad1df}
+    button{border:0;border-radius:999px;padding:11px 20px;background:linear-gradient(90deg,#248fdc,#ec7442);color:white;font-weight:800;cursor:pointer}
+    button:focus-visible{outline:3px solid #9edcff;outline-offset:3px}
+    #bots{display:flex;gap:8px;margin-bottom:16px}#bots button{background:#102a3a;border:1px solid #456780}
+    #bots button.on{background:#dbefff;color:#102a3a}
+    #touch{display:none;justify-content:space-between;max-width:1000px;width:100%;margin:auto}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px}
+    .pad button{border:1px solid #ffffff55;background:#102a3add;padding:0;border-radius:12px;font-size:18px}.pad .up{grid-column:2}.pad .left{grid-row:2;grid-column:1}.pad .down{grid-row:2;grid-column:2}.pad .right{grid-row:2;grid-column:3}
+    #dash{width:72px;height:72px;border-radius:50%;align-self:flex-end}
+    @media(pointer:coarse),(max-width:700px){#touch{display:flex}main{padding:7px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Ijsduel</h1><div id="hud"></div></header>
+  <div id="wrap">
+    <canvas id="game" width="1000" height="625"></canvas>
+    <section id="menu">
+      <h2>Ijsduel</h2><p>Duw alle bots van de ijsplaat. Wie als eerste drie rondes wint, wint het duel.</p>
+      <div id="bots" aria-label="Aantal bots"></div>
+      <button id="start">Start het duel</button>
+    </section>
+    <section id="pause" hidden><h2>Gepauzeerd</h2><button id="resume">Verder spelen</button></section>
+    <section id="over" hidden><h2 id="over-title"></h2><p id="over-text"></p><button id="again">Nog een ronde</button></section>
+  </div>
+  <div id="touch">
+    <div class="pad">
+      <button class="up" data-key="ArrowUp">▲</button><button class="left" data-key="ArrowLeft">◀</button>
+      <button class="down" data-key="ArrowDown">▼</button><button class="right" data-key="ArrowRight">▶</button>
+    </div>
+    <button id="dash">DASH</button>
+  </div>
+</main>
+<script>
+(()=>{
+  const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+  const W=1000,H=625,CX=W/2,CY=H/2;
+  const keys={},players=[],colors=['#55b5ff','#ff994d','#62d485','#ef6687','#b980ff'];
+  let botCount=3,running=false,paused=false,countdown=0,roundTime=0,arena=245,roundWins=[0,0,0,0,0],roundEnd=0,message='',last=performance.now();
+  const $=id=>document.querySelector('#'+id);
+  function randomSpot(count=0){
+    for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*arena*.58;const x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;if(players.every(p=>Math.hypot(p.x-x,p.y-y)>80))return{x,y}}
+    return{x:CX,y:CY};
+  }
+  function makePlayers(){
+    players.length=0;
+    roundWins.length=botCount+1;
+    for(let i=0;i<botCount+1;i++){
+      const pos=randomSpot(i),angle=Math.random()*Math.PI*2;
+      players.push({name:i===0?'Jij':'Bot '+i,x:pos.x,y:pos.y,vx:0,vy:0,dx:0,dy:0,r:21,bot:i>0,color:colors[i%colors.length],alive:true,fall:0,cool:0,kills:0});
+    }
+  }
+  function botAim(p,i){
+    let target=players[0];
+    let dist=Infinity;
+    players.forEach((q,j)=>{if(j!==i&&q.alive){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<dist){dist=d;target=q}}});
+    if(!target||!target.alive)return[0,0];
+    const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;
+    const edge=Math.hypot(p.x-CX,p.y-CY)/arena;
+    if(edge>.72){const cx=CX-p.x,cy=CY-p.y,d2=Math.hypot(cx,cy)||1;return[cx/d2*.85,cy/d2*.85]}
+    return[dx/d*.75+(Math.random()-.5)*.25,dy/d*.75+(Math.random()-.5)*.25];
+  }
+  function dash(p){
+    if(!running||paused||p.cool>0||!p.alive)return;
+    p.vx+=p.dx*460;p.vy+=p.dy*460;p.cool=1.2;
+  }
+  function updateHud(){
+    $('hud').innerHTML=players.map(p=>`<span class="chip" style="border-color:${p.color}">${p.name}: ${p.alive?'●':'—'} ${roundWins[players.indexOf(p)]||0}/3</span>`).join('');
+  }
+  function startRound(){
+    makePlayers();arena=245;countdown=2.4;roundTime=0;roundEnd=0;message='';
+    $('over').hidden=true;$('pause').hidden=true;running=true;paused=false;updateHud();
+  }
+  function endRound(winner){
+    running=false;roundEnd=1.8;
+    if(winner){const i=players.indexOf(winner);roundWins[i]=(roundWins[i]||0)+1;message=winner.name+' wint de ronde!'}
+    else message='Gelijkspel!';
+    updateHud();
+  }
+  function gameOver(winner){
+    $('over-title').textContent=winner.name+' wint het duel!';
+    $('over-text').textContent='Eindstand: '+roundWins.map(w=>w).join(' - ');
+    $('over').hidden=false;running=false;
+  }
+  function update(dt){
+    if(paused)return;
+    if(countdown>0){countdown-=dt;if(countdown<=0)countdown=0}
+    else if(running){
+      roundTime+=dt;arena=Math.max(105,245-roundTime*3.2);
+      players.forEach((p,i)=>{
+        if(!p.alive){p.fall+=dt;p.x+=p.vx*dt*.4;p.y+=p.vy*dt*.4;return}
+        let ix=0,iy=0;
+        if(p.bot)[ix,iy]=botAim(p,i);
+        else{ix=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);iy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)}
+        const len=Math.hypot(ix,iy)||1;if(Math.abs(ix)+Math.abs(iy)){p.dx=ix/len;p.dy=iy/len}
+        p.vx+=(ix/len)*650*dt;p.vy+=(iy/len)*650*dt;p.vx*=Math.exp(-2.5*dt);p.vy*=Math.exp(-2.5*dt);
+        p.x+=p.vx*dt;p.y+=p.vy*dt;p.cool=Math.max(0,p.cool-dt);
+      });
+      for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
+        const a=players[i],b=players[j];if(!a.alive||!b.alive)continue;
+        const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+        if(d<42){const nx=dx/d,ny=dy/d,over=(42-d)/2;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;const push=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(push<0){a.vx-=nx*(-push*1.2);a.vy-=ny*(-push*1.2);b.vx+=nx*(-push*1.2);b.vy+=ny*(-push*1.2)}}}
+      players.forEach(p=>{if(p.alive&&Math.hypot(p.x-CX,p.y-CY)>arena-p.r*.2){p.alive=false;p.fall=.01;p.vx*=1.2;p.vy*=1.2}});
+      const alive=players.filter(p=>p.alive);
+      if(alive.length<=1){
+        endRound(alive[0]||null);
+        if(alive[0]){
+          const wi=players.indexOf(alive[0]);
+          if(roundWins[wi]>=3)return setTimeout(()=>gameOver(alive[0]),1);
+        }
+      }
+    }else if(roundEnd>0){
+      roundEnd-=dt;if(roundEnd<=0)startRound();
+    }
+  }
+  function roundedArena(ctx,r){
+    ctx.beginPath();ctx.arc(CX,CY,r,0,Math.PI*2);ctx.closePath();
+  }
+  function draw(){
+    const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b3b58');bg.addColorStop(1,'#061722');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#06101a';roundedArena(ctx,arena+15);ctx.fill();
+    const ice=ctx.createRadialGradient(CX-70,CY-90,20,CX,CY,arena);ice.addColorStop(0,'#effcff');ice.addColorStop(.7,'#bfe4f4');ice.addColorStop(1,'#7eb8d0');ctx.fillStyle=ice;roundedArena(ctx,arena);ctx.fill();
+    ctx.strokeStyle='#eaffff';ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle='#8bb7cc55';ctx.lineWidth=2;
+    for(let i=0;i<13;i++){ctx.beginPath();ctx.moveTo(CX-arena*.8, CY-arena*.7+i*34);ctx.quadraticCurveTo(CX,CY-arena+i*12,CX+arena*.8,CY-arena*.7+i*34);ctx.stroke()}
+    players.forEach(p=>{
+      ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=p.alive?1:Math.max(0,1-p.fall*1.8);
+      ctx.fillStyle='#00172255';ctx.beginPath();ctx.ellipse(3,p.r*.8,p.r*.9,p.r*.45,0,0,7);ctx.fill();
+      ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(0,0,p.r,0,7);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7,-5,5,0,7);ctx.arc(7,-5,5,0,7);ctx.fill();
+      ctx.fillStyle='#10202c';ctx.beginPath();ctx.arc(-7,-5,2,0,7);ctx.arc(7,-5,2,0,7);ctx.fill();
+      ctx.restore();
+      if(p.alive){ctx.font='700 14px system-ui';ctx.textAlign='center';ctx.fillStyle='#10202c';ctx.fillText(p.name,p.x,p.y+p.r+18)}
+    });
+    if(countdown>0&&!paused){ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='800 74px system-ui';ctx.fillText(countdown>0.4?String(Math.ceil(countdown-.4)):'DUW!',CX,90)}
+  }
+  function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+  $('start').onclick=()=>{$('menu').hidden=true;startRound()};
+  $('again').onclick=()=>{roundWins.fill(0);$('over').hidden=true;startRound()};
+  $('resume').onclick=()=>{paused=false;$('pause').hidden=true};
+  document.addEventListener('keydown',e=>{
+    keys[e.code||e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+    if((e.code==='Space'||e.code==='KeyF')&&!e.repeat)dash(players[0]);
+    if(e.code==='Escape'||e.code==='KeyP'){paused=!paused;$('pause').hidden=!paused}
+  });
+  document.addEventListener('keyup',e=>{keys[e.code||e.key]=false});
+  document.querySelectorAll('[data-key]').forEach(b=>{
+    b.addEventListener('pointerdown',e=>{e.preventDefault();keys[b.dataset.key]=true});
+    ['pointerup','pointercancel','pointerleave'].forEach(type=>b.addEventListener(type,()=>keys[b.dataset.key]=false));
+  });
+  $('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash(players[0])});
+  const botBox=$('bots');
+  [1,2,3,4,5].forEach(n=>{const b=document.createElement('button');b.textContent=n+' bot'+(n===1?'':'s');b.type='button';b.className=n===3?'on':'';b.onclick=()=>{botCount=n;document.querySelectorAll('#bots button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};botBox.append(b)});
+  makePlayers();updateHud();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

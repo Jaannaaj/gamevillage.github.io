@@ -9,6 +9,14 @@ const BUILTIN_GAMES = [{
   category: "Actie",
   art: "art-neon",
   url: "./Neonjacht.html"
+}, {
+  id: "ijsduel",
+  title: "Ijsduel",
+  description: "Duw je tegenstanders van de ijsplaat en win het toernooi.",
+  emoji: "⛸️",
+  category: "Actie",
+  art: "art-ice",
+  url: "./Ijsduel.html"
 }];
 
 const gameGrid = document.querySelector("#game-grid");

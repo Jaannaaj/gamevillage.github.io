@@ -1,7 +1,7 @@
 # GameVillage
 
-Een statische gameportal voor GitHub Pages. De arcade bevat Neonjacht en kan via
-Admin worden uitgebreid met eigen games.
+Een statische gameportal voor GitHub Pages. De arcade bevat Neonjacht en Ijsduel
+en kan via Admin worden uitgebreid met eigen games.
 
 ## Games toevoegen
 
