@@ -1029,7 +1029,7 @@ function gpPoll(){
 }
 $('cabb').onclick=()=>{if(state!=='play'&&state!=='pick')openCab()};
 $('cabx').onclick=closeCab;
-$('cabo').onclick=openBox3;
+$('cabo').onclick=()=>openBox3();
 $('cabt2').onclick=tradeDups2;
 $('rvk').onclick=()=>{SV.eq=rvSk.id;persist();$('rev').hidden=true;renderCab()};
 $('rvx').onclick=()=>{$('rev').hidden=true;renderCab()};
