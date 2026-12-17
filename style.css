@@ -89,6 +89,7 @@ h1,h2,h3,p { margin-top: 0; }
 .game-card-art::after { width:150px;height:150px; }
 .game-emoji { z-index:1;font-size:55px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25)); }
 .art-custom { background:linear-gradient(135deg,#482d60,#cb5d86); }
+.art-neon { background:radial-gradient(circle at 50% 50%,rgba(79,213,255,.35),transparent 18%),linear-gradient(135deg,#10162b,#5f174f); }
 .game-card-body { padding:17px 18px 18px; }
 .game-card-top { display:flex;justify-content:space-between;align-items:center;gap:8px; }
 .game-card h3 { margin:0;font:600 16px "Space Grotesk",sans-serif; }

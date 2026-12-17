@@ -1,6 +1,15 @@
 const ADMIN_CODE = "SPLLE2026";
 const STORAGE_KEY = "gamevillage-custom-games-v2";
 const MAX_HTML_SIZE = 500 * 1024;
+const BUILTIN_GAMES = [{
+  id: "neonjacht",
+  title: "Neonjacht",
+  description: "Overleef golven neonvijanden, kies upgrades en versla de baas.",
+  emoji: "👾",
+  category: "Actie",
+  art: "art-neon",
+  url: "./Neonjacht.html"
+}];
 
 const gameGrid = document.querySelector("#game-grid");
 const adminDialog = document.querySelector("#admin-dialog");
@@ -52,7 +61,7 @@ function addText(parent, tag, className, text) {
 
 function renderGames() {
   gameGrid.replaceChildren();
-  const games = customGames;
+  const games = [...BUILTIN_GAMES, ...customGames];
   document.querySelector("#game-count").textContent = games.length;
   document.querySelector("#game-count-label").textContent = `${games.length} ${games.length === 1 ? "game" : "games"}`;
 
